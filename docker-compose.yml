@@ -38,10 +38,10 @@ services:
       - app-network
 
   frontend:
-    build: ./frontend
-    container_name: pivot-frontend-join
+    build: ./react-frontend
+    container_name: mongo-pivot-react
     env_file: [ ./.env ]
-    environment: [ "API_BASE=${API_BASE}" ]
+    environment: [ "VITE_API_BASE=http://backend:${BACKEND_PORT}" ]
     ports: [ "${FRONTEND_PORT}:80" ]
     depends_on: [ backend ]
     restart: unless-stopped
