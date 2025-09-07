@@ -6,6 +6,8 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux'
 import { setupListeners } from '@reduxjs/toolkit/query'
+import { persistStore, persistReducer } from 'redux-persist'
+import storage from 'redux-persist/lib/storage'
 import { RootState } from './types'
 import collectionsReducer from './slices/collectionsSlice'
 import pivotReducer from './slices/pivotSlice'
@@ -15,13 +17,23 @@ import preferencesReducer from './slices/preferencesSlice'
 import multiTableAPI from './services/multiTableAPI'
 
 // 临时占位reducers，后续会被实际的slice reducers替换
-const placeholderReducer = (state = {}, action: any) => state
+const placeholderReducer = (state = {}, _action: any) => state
+
+// Redux Persist配置
+const persistConfig = {
+  key: 'root',
+  storage,
+  whitelist: ['preferences'], // 只持久化用户偏好设置
+}
+
+// 持久化的reducers
+const persistedReducer = persistReducer(persistConfig, preferencesReducer)
 
 export const store = configureStore({
   reducer: {
     // 客户端状态
     ui: uiReducer,
-    preferences: preferencesReducer,
+    preferences: persistedReducer, // 使用持久化的reducer
     
     // 数据状态
     collections: collectionsReducer,
@@ -37,7 +49,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
-        ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
         ignoredPaths: ['payload.timestamp'],
       },
       immutableCheck: {
@@ -83,17 +95,9 @@ function loadState(): Partial<RootState> | undefined {
  */
 export function saveState(state: RootState): void {
   try {
-    // 保存用户偏好设置和多表连接配置，避免保存大量数据
+    // 只保存用户偏好设置，避免保存大量数据
     const stateToSave = {
       preferences: state.preferences,
-      multiTable: {
-        entities: {
-          joins: state.multiTable?.entities?.joins || {},
-          collections: state.multiTable?.entities?.collections || {},
-        },
-        query: state.multiTable?.query || {},
-        fieldMappings: state.multiTable?.fieldMappings || [],
-      },
     }
     const serializedState = JSON.stringify(stateToSave)
     localStorage.setItem('mongo-pivot-state', serializedState)
@@ -115,7 +119,11 @@ store.subscribe(() => {
 // 设置RTK Query监听器（如果使用RTK Query）
 setupListeners(store.dispatch)
 
-// AppDispatch类型
+// 创建persistor
+export const persistor = persistStore(store)
+
+// RootState和AppDispatch类型
+export type { RootState } from './types'
 export type AppDispatch = typeof store.dispatch
 
 // 在整个应用程序中使用，而不是简单的`useDispatch`和`useSelector`
