@@ -16,6 +16,11 @@ import os
 
 # 导入多表API路由
 from app.api.v2.multi_table import router as multi_table_router
+# 导入文件上传API路由
+from app.api.v2.upload import router as upload_router
+from app.api.v2.batch_upload import router as batch_upload_router
+# 导入流式上传API路由
+from app.api.v2.stream_upload import router as stream_upload_router
 
 # 导入缓存服务
 from app.services.cache_service import initialize_cache_service, get_cache_service, CacheMiddleware
@@ -55,6 +60,11 @@ except Exception as e:
 
 # 注册多表API路由
 app.include_router(multi_table_router)
+# 注册文件上传API路由
+app.include_router(upload_router)
+app.include_router(batch_upload_router)
+# 注册流式上传API路由
+app.include_router(stream_upload_router)
 
 @app.get("/")
 def root(): return {"message":"ok"}
