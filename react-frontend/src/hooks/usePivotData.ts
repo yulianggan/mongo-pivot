@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation } from 'react-query'
 import { apiService } from '@/services/api'
 import { discoverFields } from '@/utils/data'
+import { streamUploader } from '@/utils/chunkUpload'
 import type { PivotQuery, PivotData, FieldInfo } from '@/types'
 import toast from 'react-hot-toast'
 
@@ -41,7 +42,36 @@ export function usePivotData() {
     }
   )
 
-  const { mutate: uploadFile, isLoading: uploadLoading } = useMutation(
+  // 分块上传文件（新的实现）
+  const { mutate: uploadFileChunked, isLoading: uploadChunkedLoading } = useMutation(
+    ({ file, options }: { file: File; options?: { sheet?: string; startRow?: number } }) =>
+      streamUploader.uploadFile(file, {
+        ...options,
+        onProgress: (progress) => {
+          // 这里可以处理进度更新，如果需要的话
+          console.log('Upload progress:', progress.percentage.toFixed(1) + '%');
+        }
+      }),
+    {
+      onSuccess: (response) => {
+        // 假设后端返回的数据格式与之前相同
+        if (response.success) {
+          // 这里需要后端API返回实际的数据
+          // 暂时使用模拟数据，实际应该从response中获取
+          toast.success('文件上传成功，正在处理数据...')
+          // 这里应该调用后端API获取处理后的数据
+          // 临时方案：使用现有的uploadFile作为fallback来获取数据
+          return; // 等待后端实现
+        }
+      },
+      onError: (error: Error) => {
+        toast.error(`文件上传失败: ${error.message}`)
+      },
+    }
+  )
+
+  // 保持向后兼容的传统上传方法
+  const { mutate: uploadFile, isLoading: uploadLegacyLoading } = useMutation(
     ({ file, options }: { file: File; options?: { sheet?: string; startRow?: number } }) => 
       apiService.uploadFile(file, options),
     {
@@ -86,11 +116,12 @@ export function usePivotData() {
     rawData,
     fields,
     isUploadedMode,
-    loading: queryLoading || peekLoading || uploadLoading,
+    loading: queryLoading || peekLoading || uploadLegacyLoading || uploadChunkedLoading,
     error: null,
     executeQuery,
     peekData,
     uploadFile,
+    uploadFileChunked,
     exportData,
   }
 }

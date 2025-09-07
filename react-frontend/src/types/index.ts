@@ -120,3 +120,6 @@ export interface DragItem {
 }
 
 export type ViewMode = 'pivot' | 'raw';
+
+// Export upload types
+export * from './upload';
