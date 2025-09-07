@@ -63,15 +63,16 @@ export function usePivotData() {
   )
 
   const { mutate: exportData } = useMutation(
-    (filename: string = 'pivot-data.csv') => {
+    (_filename?: string) => {
       if (!pivotData || !rawData.length) {
         throw new Error('没有可导出的数据')
       }
       return apiService.exportToCSV(rawData)
     },
     {
-      onSuccess: (blob, variables) => {
-        apiService.downloadFile(blob, variables)
+      onSuccess: (blob, filename) => {
+        const exportFilename = filename || 'pivot-data.csv'
+        apiService.downloadFile(blob, exportFilename)
         toast.success('数据导出成功')
       },
       onError: (error: Error) => {

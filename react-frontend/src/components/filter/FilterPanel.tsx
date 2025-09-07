@@ -56,7 +56,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 key={field}
                 field={field}
                 type="row"
-                value={rowFilters[field] || ''}
                 onChange={(value) => setRowFilters(prev => ({ ...prev, [field]: value }))}
               />
             )) || (
@@ -73,7 +72,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
                 key={field}
                 field={field}
                 type="metric"
-                value={metricFilters[field] || ''}
                 onChange={(value) => setMetricFilters(prev => ({ ...prev, [field]: value }))}
               />
             )) || (
@@ -106,6 +104,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 interface FilterItemProps {
   field: string
   type: 'row' | 'metric'
+  onChange: (value: any) => void
 }
 
 const FilterItem: React.FC<FilterItemProps> = ({ field, type, onChange }) => {

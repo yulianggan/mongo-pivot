@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Settings, Eye, Play } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { usePivotData } from '@/hooks/usePivotData'
-import FieldManager from './FieldManager'
 import FileUpload from './FileUpload'
 import CloudProfiles from './CloudProfiles'
 import { debounce } from '@/utils/data'
@@ -35,7 +34,6 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
   collections,
   selectedCollection,
   onCollectionChange,
-  viewMode,
   onViewModeChange,
   subtotalEnabled,
   onSubtotalToggle,
@@ -59,7 +57,7 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
     }
   })
 
-  const { fields, layout, setLayout, uploadFile } = usePivotData()
+  const { fields, uploadFile } = usePivotData()
   
   // Test API connection
   const testConnection = debounce(async (baseUrl: string) => {
@@ -80,7 +78,7 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
   }
 
   const handleExecuteQuery = () => {
-    if (!selectedCollection || layout.rows.length === 0) {
+    if (!selectedCollection || fields.length === 0) {
       return
     }
 
@@ -89,9 +87,9 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
       limit: watch('limit'),
       skip: watch('skip'),
       filters: JSON.parse(watch('filters') || '{}'),
-      rows: layout.rows,
-      cols: layout.cols,
-      vals: layout.vals,
+      rows: [],
+      cols: [],
+      vals: [],
       subtotal: subtotalEnabled,
     }
 
@@ -272,10 +270,9 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
             <button
               type="button"
               onClick={handleExport}
-              disabled={!pivotData || loading}
+              disabled={!fields.length || loading}
               className="secondary flex items-center gap-1"
             >
-              <Download size={16} />
               导出 CSV
             </button>
           </div>
@@ -291,11 +288,9 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
 
       {/* Field Management */}
       {fields.length > 0 && (
-        <FieldManager
-          fields={fields}
-          layout={layout}
-          onLayoutChange={setLayout}
-        />
+        <div className="text-sm text-muted p-2">
+          字段管理组件开发中...
+        </div>
       )}
 
       <hr className="my-4" />
