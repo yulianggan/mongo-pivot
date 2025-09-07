@@ -285,7 +285,7 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
       <hr className="my-4" />
 
       {/* File Upload */}
-      <FileUpload onUpload={(file, options) => uploadFile(file, options)} />
+      <FileUpload onUpload={(file, options) => uploadFile({ file, options })} />
 
       <hr className="my-4" />
 

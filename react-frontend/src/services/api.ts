@@ -14,7 +14,7 @@ class ApiService {
   private baseURL: string;
 
   constructor() {
-    this.baseURL = import.meta.env.VITE_API_BASE || '/api';
+    this.baseURL = (import.meta as any).env?.VITE_API_BASE || '/api';
   }
 
   setBaseURL(url: string) {

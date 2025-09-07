@@ -106,10 +106,9 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 interface FilterItemProps {
   field: string
   type: 'row' | 'metric'
-  value: any
 }
 
-const FilterItem: React.FC<FilterItemProps> = ({ field, type, value, onChange }) => {
+const FilterItem: React.FC<FilterItemProps> = ({ field, type, onChange }) => {
   const [operator, setOperator] = useState('contains')
   const [filterValue, setFilterValue] = useState('')
 
