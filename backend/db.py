@@ -24,3 +24,15 @@ def sample_fields(name:str, sample:int=200)->Dict[str,str]:
         for k,v in doc.items():
             fields.setdefault(k, type(v).__name__)
     return fields
+
+def get_client() -> MongoClient:
+    """获取MongoDB客户端实例"""
+    return _client
+
+def get_db_client() -> MongoClient:
+    """获取MongoDB客户端实例（用于缓存服务）"""
+    return _client
+
+def get_db():
+    """获取数据库实例"""
+    return _db
