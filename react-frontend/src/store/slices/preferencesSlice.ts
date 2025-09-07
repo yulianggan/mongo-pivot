@@ -349,8 +349,8 @@ const preferencesSlice = createSlice({
     },
     
     setShortcutBinding: (state, action: PayloadAction<{ action: string; binding: string }>) => {
-      const { action, binding } = action.payload
-      state.shortcuts.bindings[action] = binding
+      const { action: actionName, binding } = action.payload
+      state.shortcuts.bindings[actionName] = binding
     },
     
     // Recent activity
